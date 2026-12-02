@@ -1,0 +1,5 @@
+PySide6-Essentials>=6.7,<7   # QtCore, QtGui, QtWidgets, QtNetwork, QtSvg (sin WebEngine ni addons)
+watchdog>=4.0,<8
+psutil>=5.9,<8
+cryptography>=42,<51
+pywin32>=306; sys_platform == "win32"

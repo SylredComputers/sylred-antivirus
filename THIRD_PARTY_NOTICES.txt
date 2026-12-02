@@ -1,0 +1,23 @@
+Sylred Antivirus — Avisos de terceros
+=====================================
+
+ClamAV® (https://www.clamav.net) — Copyright (C) Cisco Systems, Inc. y colaboradores.
+Licencia: GNU General Public License v2. Texto completo y licencias de sus dependencias
+(curl, zlib, bzip2, pcre2, libxml2, OpenSSL, UnRAR, YARA, LLVM...) en la carpeta
+clamav\COPYING y clamav\COPYING.txt.
+Código fuente correspondiente a los binarios incluidos: ver la versión exacta en
+packaging/clamav.json y en clamav\VERSION.txt; código en
+https://github.com/Cisco-Talos/clamav/releases
+ClamAV se utiliza como programa independiente (clamd por socket local y freshclam);
+Sylred Antivirus no enlaza libclamav. Los binarios de ClamAV no se han modificado.
+ClamAV es una marca registrada de Cisco Systems, Inc.
+
+Firmas de virus de ClamAV: distribuidas por Cisco Talos a través de database.clamav.net,
+sujetas a sus condiciones de uso.
+
+Qt for Python (PySide6-Essentials) — The Qt Company Ltd. — LGPL v3.
+pywin32 — Mark Hammond y colaboradores — Licencia PSF.
+watchdog — Yesudeep Mangalapilly y colaboradores — Apache 2.0.
+psutil — Giampaolo Rodola — BSD-3-Clause.
+cryptography — Individual Contributors — Apache 2.0 / BSD.
+Python — Python Software Foundation — Licencia PSF.

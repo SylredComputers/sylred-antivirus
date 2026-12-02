@@ -1,0 +1,91 @@
+# Compila y prueba Sylred Antivirus en Windows real (runner windows-latest).
+# - En cada push / pull request: pruebas completas (incluidas las de integración con
+#   ClamAV real y EICAR) + compilación del instalador como artefacto.
+# - Al subir una etiqueta vX.Y.Z: además publica la Release con el instalador y su SHA-256.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Caché de la descarga de ClamAV
+        uses: actions/cache@v4
+        with:
+          path: build/downloads
+          key: clamav-${{ hashFiles('packaging/clamav.json') }}
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Compilar (entorno, ClamAV, pyflakes, pruebas unitarias, PyInstaller, instalador)
+        shell: pwsh
+        run: ./build.ps1 -Python python
+
+      - name: Pruebas de integración en Windows (clamd real, tubería IPC, EICAR)
+        shell: pwsh
+        env:
+          CI: "true"
+        run: |
+          # Máquina efímera de CI: exclusión de Defender solo para la carpeta de pruebas
+          $base = Join-Path $env:RUNNER_TEMP "sylredav-tests"
+          New-Item -ItemType Directory -Force $base | Out-Null
+          try { Add-MpPreference -ExclusionPath $base } catch { Write-Host "Defender no disponible: $_" }
+          .\.venv\Scripts\python.exe -m pytest -q --basetemp="$base\run"
+
+      - name: SHA-256 del instalador
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\installer\*.exe | ForEach-Object {
+            "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content dist\installer\SHA256SUMS.txt -Encoding ASCII
+          Get-Content dist\installer\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SylredAntivirus-instalador
+          path: dist/installer/
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que la etiqueta coincide con la versión del código
+        run: |
+          code=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/sylredav/__init__.py)
+          [ "v$code" = "${GITHUB_REF_NAME}" ] || { echo "Etiqueta ${GITHUB_REF_NAME} != versión $code"; exit 1; }
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: SylredAntivirus-instalador
+          path: dist
+
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Sylred Antivirus ${GITHUB_REF_NAME#v}" \
+            --notes "Instalador para Windows 10/11 de 64 bits. Verifique la descarga con SHA256SUMS.txt."

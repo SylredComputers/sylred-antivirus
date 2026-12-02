@@ -1,0 +1,27 @@
+# Vigilancia semanal de vulnerabilidades en dependencias (ISO 27002 8.8)
+name: Seguridad
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    paths: ["requirements*.lock", "src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit (dependencias fijadas)
+        run: |
+          pip install pip-audit bandit
+          pip-audit --disable-pip -r requirements.lock --no-deps
+      - name: bandit (análisis estático)
+        run: bandit -r src -ll
