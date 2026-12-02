@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Descarga el paquete oficial de ClamAV para Windows x64 indicado en
   packaging\clamav.json, verifica su SHA-256 (obligatorio) y su firma GPG (si hay
@@ -59,5 +59,5 @@ Copy-Item (Join-Path $src "README.md") (Join-Path $Dest "README-ClamAV.md")
 Set-Content -Path (Join-Path $Dest "VERSION.txt") -Value $Version -Encoding ASCII
 Remove-Item $tmp -Recurse -Force
 
-& (Join-Path $Dest "clamd.exe") --version
+& (Join-Path $Dest "clamscan.exe") --version
 Write-Host "ClamAV $Version preparado en $Dest"

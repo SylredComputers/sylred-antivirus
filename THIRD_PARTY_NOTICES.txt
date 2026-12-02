@@ -1,6 +1,9 @@
 Sylred Antivirus — Avisos de terceros
 =====================================
 
+El código propio de Sylred Antivirus se publica bajo licencia MIT (ver LICENSE).
+Los componentes siguientes conservan sus propias licencias.
+
 ClamAV® (https://www.clamav.net) — Copyright (C) Cisco Systems, Inc. y colaboradores.
 Licencia: GNU General Public License v2. Texto completo y licencias de sus dependencias
 (curl, zlib, bzip2, pcre2, libxml2, OpenSSL, UnRAR, YARA, LLVM...) en la carpeta

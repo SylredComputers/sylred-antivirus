@@ -72,7 +72,7 @@ py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt -r requi
 
 ## Licencias
 
-Sylred Antivirus se distribuye bajo **GNU GPL versión 2 o posterior** (`LICENSE`).
+El código de Sylred Antivirus se distribuye bajo **licencia MIT** (`LICENSE`): puede usarse, modificarse y redistribuirse libremente, siempre que se conserve el aviso de copyright y el texto de la licencia.
 
 ClamAV® es una marca de Cisco Systems, Inc. y se distribuye bajo GPLv2: ver
 `THIRD_PARTY_NOTICES.txt`. Sylred Antivirus usa ClamAV como **programa independiente**

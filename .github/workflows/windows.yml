@@ -86,6 +86,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --title "Sylred Antivirus ${GITHUB_REF_NAME#v}" \
-            --notes "Instalador para Windows 10/11 de 64 bits. Verifique la descarga con SHA256SUMS.txt."
+          # Si la Release ya se creó a mano desde la web, solo se adjuntan/actualizan los archivos
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "Sylred Antivirus ${GITHUB_REF_NAME#v}" \
+              --notes "Instalador para Windows 10/11 de 64 bits. Verifique la descarga con SHA256SUMS.txt."
+          fi

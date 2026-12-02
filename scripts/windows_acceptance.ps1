@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Pruebas de aceptación en un Windows real con Sylred Antivirus INSTALADO.
   Ejecutar en PowerShell COMO ADMINISTRADOR.

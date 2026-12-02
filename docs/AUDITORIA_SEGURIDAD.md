@@ -63,7 +63,7 @@
 
 **H-11 — Verificación GPG opcional (Baja).** → Incluir la clave pública de Talos en el repositorio y hacer obligatoria la verificación en el build de publicación.
 
-**H-12 — Publicación en GitHub (Baja).** → Añadir `LICENSE` (por ejemplo GPLv2 o posterior, coherente con ClamAV), `SECURITY.md` con un canal privado para reportar vulnerabilidades y un SBOM (CycloneDX) en cada *Release*.
+**H-12 — Publicación en GitHub (Baja).** → Añadir `LICENSE` (elegida: **MIT** para el código propio; ClamAV mantiene su GPLv2 como programa separado), `SECURITY.md` con un canal privado para reportar vulnerabilidades y un SBOM (CycloneDX) en cada *Release*.
 
 ## 5. Resultados de bandit revisados
 

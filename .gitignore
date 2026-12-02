@@ -1,8 +1,9 @@
-.venv/
+# Solo en la raíz del proyecto (la barra inicial evita excluir src/sylredav/clamav/)
+/.venv/
+/build/
+/dist/
+/clamav/
 __pycache__/
 *.pyc
-build/
-dist/
-clamav/
 .pytest_cache/
-screenshots/
+/screenshots/
