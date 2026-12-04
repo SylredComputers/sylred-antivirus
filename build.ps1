@@ -39,10 +39,15 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 }
 $py = (Resolve-Path ".venv\Scripts\python.exe").Path
 if (-not (Test-Path $stamp)) {
-    & $py -m pip --version *> $null
-    if ($LASTEXITCODE -ne 0) {
+    # Se comprueba por la carpeta y no ejecutando "pip --version": en PowerShell 5.1 con
+    # $ErrorActionPreference = "Stop", la salida de error de un programa externo aborta el script
+    if (-not (Test-Path ".venv\Lib\site-packages\pip")) {
         & $py -m ensurepip --upgrade --default-pip
-        if ($LASTEXITCODE -ne 0) { throw "No se pudo instalar pip en el entorno virtual" }
+        # ensurepip puede terminar con error solo al borrar su carpeta temporal (WinError 32:
+        # el antivirus está analizando el .whl). Lo que importa es si pip quedó instalado.
+        if (-not (Test-Path ".venv\Lib\site-packages\pip")) {
+            throw "No se pudo instalar pip en el entorno virtual"
+        }
     }
     & $py -m pip install --require-hashes --no-deps -r requirements-dev.lock
     if ($LASTEXITCODE -ne 0) { throw "Error instalando dependencias" }

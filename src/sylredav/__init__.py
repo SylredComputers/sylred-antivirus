@@ -3,7 +3,7 @@
 APP_NAME = "Sylred Antivirus"
 APP_ID = "SylredAV"
 VENDOR = "Sylred Computers"
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 # Repositorio de GitHub (propietario/nombre) donde se publican las versiones.
 # Vacío = no se comprueba si hay versiones nuevas del programa.

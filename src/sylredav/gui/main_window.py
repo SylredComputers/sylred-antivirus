@@ -17,7 +17,7 @@ from .elevation import ADMIN_CANCELLED, run_admin_action, run_service_control
 from .pages import (DashboardPage, HistoryPage, LogsPage, ProtectionPage, QuarantinePage,
                     ScanPage, SettingsPage, ThreatsPage, UpdatesPage)
 from .theme import C, LEVEL_COLOR
-from .widgets import Banner, info, label
+from .widgets import Banner, confirm, info, label
 
 log = logging.getLogger(__name__)
 
@@ -140,6 +140,14 @@ class MainWindow(QMainWindow):
             a.triggered.connect(fn)
             m.addAction(a)
         m.addSeparator()
+        self.act_start_svc = QAction("Iniciar protección", m)
+        self.act_start_svc.triggered.connect(lambda: self.service_control("start"))
+        self.act_start_svc.setVisible(False)
+        m.addAction(self.act_start_svc)
+        self.act_stop_svc = QAction("Detener protección y salir", m)
+        self.act_stop_svc.triggered.connect(self.stop_protection_and_quit)
+        m.addAction(self.act_stop_svc)
+        m.addSeparator()
         a = QAction("Cerrar interfaz (la protección sigue activa)", m)
         a.triggered.connect(self.quit_app)
         m.addAction(a)
@@ -163,6 +171,17 @@ class MainWindow(QMainWindow):
         self.poller.stop()
         e.accept()
 
+    def stop_protection_and_quit(self) -> None:
+        """Detiene el servicio (y con él clamd) para liberar memoria y cierra la interfaz."""
+        if not confirm(self, APP_NAME, "Se detendrá la protección residente y el motor "
+                       "ClamAV para liberar memoria. Mientras esté detenido su equipo NO "
+                       "estará protegido por Sylred Antivirus.\n\nSe volverá a iniciar "
+                       "automáticamente al reiniciar Windows o al abrir el programa y pulsar "
+                       "«Iniciar servicio».\n\n¿Continuar?", danger=True,
+                       ok_text="Detener y salir"):
+            return
+        self.service_control("stop", on_success=self.quit_app)
+
     def quit_app(self) -> None:
         self._quitting = True
         self.poller.stop()
@@ -185,6 +204,9 @@ class MainWindow(QMainWindow):
     # -------------------------------------------------------------- estado
     def _on_connection(self, ok: bool) -> None:
         self.connected = ok
+        if self.tray:
+            self.act_stop_svc.setVisible(ok)
+            self.act_start_svc.setVisible(not ok)
         if ok:
             self.banner.hide()
             self.stack.currentWidget().on_show()
@@ -270,8 +292,12 @@ class MainWindow(QMainWindow):
                 QTimer.singleShot(300, on_done)
         run_admin_action(cmd, args, lambda code: self._relay.result.emit(finished, code))
 
-    def service_control(self, action: str) -> None:
+    def service_control(self, action: str,
+                        on_success: Callable[[], None] | None = None) -> None:
         def finished(code: int) -> None:
-            if code not in (0, ADMIN_CANCELLED):
+            if code == 0:
+                if on_success:
+                    on_success()
+            elif code != ADMIN_CANCELLED:
                 info(self, APP_NAME, "No se pudo controlar el servicio.", error=True)
         run_service_control(action, lambda code: self._relay.result.emit(finished, code))
